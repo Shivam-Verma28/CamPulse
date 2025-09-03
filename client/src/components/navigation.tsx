@@ -1,16 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, University, User } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Search, University, User, LogOut, Settings } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Navigation() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { user, logout } = useAuth();
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  };
+
+  const handleLogout = () => {
+    logout();
   };
 
   return (
@@ -68,16 +76,51 @@ export default function Navigation() {
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             </div>
             
-            <Button 
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
-              data-testid="button-join-club"
-            >
-              Join Club
-            </Button>
+            {user?.role === "admin" && (
+              <Button 
+                variant="outline"
+                className="border-border text-foreground hover:bg-accent hover:text-accent-foreground"
+                data-testid="button-admin-panel"
+              >
+                Admin Panel
+              </Button>
+            )}
             
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <User className="text-primary-foreground h-4 w-4" />
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full" data-testid="button-user-menu">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.avatar || ""} alt={user?.name} />
+                    <AvatarFallback className="bg-accent text-accent-foreground">
+                      {user?.name?.charAt(0) || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <div className="flex items-center justify-start gap-2 p-2">
+                  <div className="flex flex-col space-y-1 leading-none">
+                    <p className="font-medium text-foreground" data-testid="text-user-name">
+                      {user?.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground" data-testid="text-user-email">
+                      {user?.email}
+                    </p>
+                    <p className="text-xs text-muted-foreground" data-testid="text-user-details">
+                      {user?.course} {user?.year} • {user?.branch}
+                    </p>
+                  </div>
+                </div>
+                <DropdownMenuItem data-testid="menu-item-profile">
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Profile Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout} data-testid="menu-item-logout">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>

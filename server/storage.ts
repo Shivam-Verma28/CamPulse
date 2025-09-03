@@ -4,8 +4,9 @@ import { randomUUID } from "crypto";
 export interface IStorage {
   // User methods
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<User>): Promise<User>;
   
   // Club methods
   getClubs(): Promise<Club[]>;
@@ -69,6 +70,7 @@ export class MemStorage implements IStorage {
         category: "Tech",
         icon: "fas fa-code",
         imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        presidentId: null,
         memberCount: 234,
         totalPoints: 9780,
         weeklyGrowth: 120,
@@ -82,6 +84,7 @@ export class MemStorage implements IStorage {
         category: "Sports",
         icon: "fas fa-basketball-ball",
         imageUrl: "https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        presidentId: null,
         memberCount: 156,
         totalPoints: 8450,
         weeklyGrowth: 85,
@@ -95,6 +98,7 @@ export class MemStorage implements IStorage {
         category: "Cultural",
         icon: "fas fa-masks-theater",
         imageUrl: "https://images.unsplash.com/photo-1504609813442-a8924e83f76e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        presidentId: null,
         memberCount: 189,
         totalPoints: 7920,
         weeklyGrowth: 92,
@@ -108,6 +112,7 @@ export class MemStorage implements IStorage {
         category: "Music",
         icon: "fas fa-guitar",
         imageUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        presidentId: null,
         memberCount: 127,
         totalPoints: 6540,
         weeklyGrowth: 120,
@@ -121,6 +126,7 @@ export class MemStorage implements IStorage {
         category: "Arts",
         icon: "fas fa-camera",
         imageUrl: "https://pixabay.com/get/gf2d425005ebf3890f514c5bbf05cb2a561c2a6652ee6106a10472afbfb3ac3440eb9a82bc7703b0fd15204fc924ec280_1280.jpg",
+        presidentId: null,
         memberCount: 98,
         totalPoints: 5890,
         weeklyGrowth: 85,
@@ -134,6 +140,7 @@ export class MemStorage implements IStorage {
         category: "Academic",
         icon: "fas fa-comments",
         imageUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        presidentId: null,
         memberCount: 76,
         totalPoints: 5240,
         weeklyGrowth: 92,
@@ -205,10 +212,16 @@ export class MemStorage implements IStorage {
     // Sample user
     const sampleUser: User = {
       id: "user1",
-      username: "john_doe",
       email: "john@university.edu",
       name: "John Doe",
       avatar: null,
+      branch: "Computer Science Engineering",
+      course: "BTech",
+      year: 3,
+      rollNumber: "21CS001",
+      phoneNumber: "+91 9876543210",
+      role: "student",
+      isProfileComplete: true,
       eventsAttended: 12,
       clubsJoined: 5,
       totalPoints: 475,
@@ -255,14 +268,22 @@ export class MemStorage implements IStorage {
     return this.users.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = { 
-      ...insertUser, 
+      ...insertUser,
+      avatar: insertUser.avatar || null,
+      branch: insertUser.branch || null,
+      course: insertUser.course || null,
+      year: insertUser.year || null,
+      rollNumber: insertUser.rollNumber || null,
+      phoneNumber: insertUser.phoneNumber || null,
+      role: insertUser.role || "student",
+      isProfileComplete: insertUser.isProfileComplete || false,
       id, 
       eventsAttended: 0,
       clubsJoined: 0,
@@ -271,6 +292,17 @@ export class MemStorage implements IStorage {
     };
     this.users.set(id, user);
     return user;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) {
+      throw new Error("User not found");
+    }
+    
+    const updatedUser: User = { ...existingUser, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   async getClubs(): Promise<Club[]> {
@@ -290,7 +322,9 @@ export class MemStorage implements IStorage {
   async createClub(insertClub: InsertClub): Promise<Club> {
     const id = randomUUID();
     const club: Club = { 
-      ...insertClub, 
+      ...insertClub,
+      presidentId: insertClub.presidentId || null,
+      isActive: insertClub.isActive ?? true,
       id, 
       memberCount: 0,
       totalPoints: 0,
@@ -323,7 +357,8 @@ export class MemStorage implements IStorage {
   async createEvent(insertEvent: InsertEvent): Promise<Event> {
     const id = randomUUID();
     const event: Event = { 
-      ...insertEvent, 
+      ...insertEvent,
+      isActive: insertEvent.isActive ?? true,
       id, 
       registrationCount: 0,
       createdAt: new Date() 
@@ -341,7 +376,8 @@ export class MemStorage implements IStorage {
   async joinClub(insertMembership: InsertUserClubMembership): Promise<UserClubMembership> {
     const id = randomUUID();
     const membership: UserClubMembership = { 
-      ...insertMembership, 
+      ...insertMembership,
+      role: insertMembership.role || "member",
       id, 
       points: 0,
       joinedAt: new Date() 
