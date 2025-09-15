@@ -1,84 +1,25 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: text("email").notNull().unique(),
-  name: text("name").notNull(),
-  avatar: text("avatar"),
-  branch: text("branch"), // Computer Science, Electronics, etc.
-  course: text("course"), // BTech, MTech, PhD
-  year: integer("year"), // 1, 2, 3, 4
-  rollNumber: text("roll_number").unique(),
-  phoneNumber: text("phone_number"),
-  role: text("role").notNull().default("student"), // student, admin, club_president
-  isProfileComplete: boolean("is_profile_complete").notNull().default(false),
-  eventsAttended: integer("events_attended").notNull().default(0),
-  clubsJoined: integer("clubs_joined").notNull().default(0),
-  totalPoints: integer("total_points").notNull().default(0),
-  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+// User Schemas
+export const userSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  name: z.string(),
+  avatar: z.string().nullable(),
+  branch: z.string().nullable(),
+  course: z.string().nullable(),
+  year: z.number().nullable(),
+  rollNumber: z.string().nullable(),
+  phoneNumber: z.string().nullable(),
+  role: z.string().default("student"), // student, admin, club_president
+  isProfileComplete: z.boolean().default(false),
+  eventsAttended: z.number().default(0),
+  clubsJoined: z.number().default(0),
+  totalPoints: z.number().default(0),
+  createdAt: z.date(),
 });
 
-export const clubs = pgTable("clubs", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  category: text("category").notNull(),
-  icon: text("icon").notNull(),
-  imageUrl: text("image_url").notNull(),
-  presidentId: varchar("president_id").references(() => users.id),
-  memberCount: integer("member_count").notNull().default(0),
-  totalPoints: integer("total_points").notNull().default(0),
-  weeklyGrowth: integer("weekly_growth").notNull().default(0),
-  isActive: boolean("is_active").notNull().default(true),
-  createdAt: timestamp("created_at").notNull().default(sql`now()`),
-});
-
-export const events = pgTable("events", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clubId: varchar("club_id").notNull().references(() => clubs.id),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  category: text("category").notNull(),
-  imageUrl: text("image_url").notNull(),
-  date: text("date").notNull(),
-  time: text("time").notNull(),
-  location: text("location").notNull(),
-  registrationCount: integer("registration_count").notNull().default(0),
-  isActive: boolean("is_active").notNull().default(true),
-  createdAt: timestamp("created_at").notNull().default(sql`now()`),
-});
-
-export const userClubMemberships = pgTable("user_club_memberships", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  clubId: varchar("club_id").notNull().references(() => clubs.id),
-  role: text("role").notNull().default("member"),
-  points: integer("points").notNull().default(0),
-  joinedAt: timestamp("joined_at").notNull().default(sql`now()`),
-});
-
-export const userEventRegistrations = pgTable("user_event_registrations", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  eventId: varchar("event_id").notNull().references(() => events.id),
-  registeredAt: timestamp("registered_at").notNull().default(sql`now()`),
-});
-
-export const clubJoinRequests = pgTable("club_join_requests", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  clubId: varchar("club_id").notNull().references(() => clubs.id),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
-  message: text("message"), // Optional message from student
-  reviewedBy: varchar("reviewed_by").references(() => users.id),
-  reviewedAt: timestamp("reviewed_at"),
-  createdAt: timestamp("created_at").notNull().default(sql`now()`),
-});
-
-export const insertUserSchema = createInsertSchema(users).omit({
+export const insertUserSchema = userSchema.omit({
   id: true,
   createdAt: true,
   eventsAttended: true,
@@ -86,41 +27,104 @@ export const insertUserSchema = createInsertSchema(users).omit({
   totalPoints: true,
 });
 
-export const insertClubSchema = createInsertSchema(clubs).omit({
+// Club Schemas
+export const clubSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  icon: z.string(),
+  imageUrl: z.string(),
+  presidentId: z.string().nullable(),
+  memberCount: z.number().default(0),
+  totalPoints: z.number().default(0),
+  weeklyGrowth: z.number().default(0),
+  isActive: z.boolean().default(true),
+  createdAt: z.date(),
+});
+
+export const insertClubSchema = clubSchema.omit({
   id: true,
   createdAt: true,
 });
 
-export const insertEventSchema = createInsertSchema(events).omit({
+// Event Schemas
+export const eventSchema = z.object({
+  id: z.string(),
+  clubId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  category: z.string(),
+  imageUrl: z.string(),
+  date: z.string(),
+  time: z.string(),
+  location: z.string(),
+  registrationCount: z.number().default(0),
+  isActive: z.boolean().default(true),
+  createdAt: z.date(),
+});
+
+export const insertEventSchema = eventSchema.omit({
   id: true,
   createdAt: true,
 });
 
-export const insertUserClubMembershipSchema = createInsertSchema(userClubMemberships).omit({
+// User Club Membership Schemas
+export const userClubMembershipSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  clubId: z.string(),
+  role: z.string().default("member"),
+  points: z.number().default(0),
+  joinedAt: z.date(),
+});
+
+export const insertUserClubMembershipSchema = userClubMembershipSchema.omit({
   id: true,
   joinedAt: true,
 });
 
-export const insertUserEventRegistrationSchema = createInsertSchema(userEventRegistrations).omit({
+// User Event Registration Schemas
+export const userEventRegistrationSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  eventId: z.string(),
+  registeredAt: z.date(),
+});
+
+export const insertUserEventRegistrationSchema = userEventRegistrationSchema.omit({
   id: true,
   registeredAt: true,
 });
 
-export const insertClubJoinRequestSchema = createInsertSchema(clubJoinRequests).omit({
+// Club Join Request Schemas
+export const clubJoinRequestSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  clubId: z.string(),
+  status: z.string().default("pending"), // pending, approved, rejected
+  message: z.string().nullable(),
+  reviewedBy: z.string().nullable(),
+  reviewedAt: z.date().nullable(),
+  createdAt: z.date(),
+});
+
+export const insertClubJoinRequestSchema = clubJoinRequestSchema.omit({
   id: true,
   createdAt: true,
   reviewedAt: true,
 });
 
+// Type exports
+export type User = z.infer<typeof userSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Club = z.infer<typeof clubSchema>;
 export type InsertClub = z.infer<typeof insertClubSchema>;
-export type Club = typeof clubs.$inferSelect;
+export type Event = z.infer<typeof eventSchema>;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
-export type Event = typeof events.$inferSelect;
+export type UserClubMembership = z.infer<typeof userClubMembershipSchema>;
 export type InsertUserClubMembership = z.infer<typeof insertUserClubMembershipSchema>;
-export type UserClubMembership = typeof userClubMemberships.$inferSelect;
+export type UserEventRegistration = z.infer<typeof userEventRegistrationSchema>;
 export type InsertUserEventRegistration = z.infer<typeof insertUserEventRegistrationSchema>;
-export type UserEventRegistration = typeof userEventRegistrations.$inferSelect;
+export type ClubJoinRequest = z.infer<typeof clubJoinRequestSchema>;
 export type InsertClubJoinRequest = z.infer<typeof insertClubJoinRequestSchema>;
-export type ClubJoinRequest = typeof clubJoinRequests.$inferSelect;

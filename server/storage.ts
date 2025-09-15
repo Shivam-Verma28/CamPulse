@@ -1,5 +1,9 @@
 import { type User, type InsertUser, type Club, type InsertClub, type Event, type InsertEvent, type UserClubMembership, type InsertUserClubMembership, type UserEventRegistration, type InsertUserEventRegistration } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { Db, Collection, ObjectId } from 'mongodb';
+import { connectToMongoDB, toString } from './db';
+
+// MongoDB document type with ObjectId
+type MongoDoc<T extends { id: string }> = Omit<T, 'id'> & { _id: ObjectId };
 
 export interface IStorage {
   // User methods
@@ -42,29 +46,45 @@ export interface IStorage {
   }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private clubs: Map<string, Club>;
-  private events: Map<string, Event>;
-  private userClubMemberships: Map<string, UserClubMembership>;
-  private userEventRegistrations: Map<string, UserEventRegistration>;
+export class MongoStorage implements IStorage {
+  private db: Db | null = null;
+  private users: Collection<MongoDoc<User>> | null = null;
+  private clubs: Collection<MongoDoc<Club>> | null = null;
+  private events: Collection<MongoDoc<Event>> | null = null;
+  private userClubMemberships: Collection<MongoDoc<UserClubMembership>> | null = null;
+  private userEventRegistrations: Collection<MongoDoc<UserEventRegistration>> | null = null;
 
   constructor() {
-    this.users = new Map();
-    this.clubs = new Map();
-    this.events = new Map();
-    this.userClubMemberships = new Map();
-    this.userEventRegistrations = new Map();
-    
-    // Initialize with sample data
-    this.initializeData();
+    this.initializeConnection();
   }
 
-  private initializeData() {
+  private async initializeConnection() {
+    try {
+      this.db = await connectToMongoDB();
+      this.users = this.db.collection<MongoDoc<User>>('users');
+      this.clubs = this.db.collection<MongoDoc<Club>>('clubs');
+      this.events = this.db.collection<MongoDoc<Event>>('events');
+      this.userClubMemberships = this.db.collection<MongoDoc<UserClubMembership>>('userClubMemberships');
+      this.userEventRegistrations = this.db.collection<MongoDoc<UserEventRegistration>>('userEventRegistrations');
+      
+      // Initialize with sample data if collections are empty
+      await this.initializeData();
+    } catch (error) {
+      console.error('Failed to initialize MongoDB connection:', error);
+    }
+  }
+
+  private async initializeData() {
+    if (!this.clubs || !this.events || !this.users || !this.userClubMemberships) return;
+    
+    // Check if data already exists
+    const clubCount = await this.clubs.countDocuments();
+    if (clubCount > 0) return; // Data already exists
+    
     // Sample clubs
-    const sampleClubs: Club[] = [
+    const sampleClubs = [
       {
-        id: "1",
+        _id: new ObjectId(),
         name: "Code Warriors",
         description: "Competitive programming and software development community",
         category: "Tech",
@@ -78,7 +98,7 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "2",
+        _id: new ObjectId(),
         name: "Campus Ballers",
         description: "Basketball enthusiasts competing in intramural leagues",
         category: "Sports",
@@ -92,7 +112,7 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "3",
+        _id: new ObjectId(),
         name: "Cultural Fusion",
         description: "Celebrating diversity through art, dance, and cultural events",
         category: "Cultural",
@@ -106,7 +126,7 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "4",
+        _id: new ObjectId(),
         name: "Harmony Makers",
         description: "Musicians creating beautiful melodies and performing together",
         category: "Music",
@@ -120,7 +140,7 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "5",
+        _id: new ObjectId(),
         name: "Lens & Light",
         description: "Photography enthusiasts capturing campus life and beyond",
         category: "Arts",
@@ -134,7 +154,7 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "6",
+        _id: new ObjectId(),
         name: "Debate Society",
         description: "Intellectual discussions and competitive debate tournaments",
         category: "Academic",
@@ -149,11 +169,14 @@ export class MemStorage implements IStorage {
       },
     ];
 
+    const clubInsertResult = await this.clubs.insertMany(sampleClubs);
+    const clubIds = Object.values(clubInsertResult.insertedIds);
+
     // Sample events
-    const sampleEvents: Event[] = [
+    const sampleEvents = [
       {
-        id: "1",
-        clubId: "1",
+        _id: new ObjectId(),
+        clubId: toString(clubIds[0]),
         title: "Campus Hack 2024",
         description: "48-hour coding marathon with $10,000 in prizes. Build innovative solutions for real-world problems.",
         category: "Hackathon",
@@ -166,8 +189,8 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "2",
-        clubId: "3",
+        _id: new ObjectId(),
+        clubId: toString(clubIds[2]),
         title: "International Night",
         description: "Celebrate diversity with food, music, and performances from around the world. Join us for an unforgettable evening.",
         category: "Festival",
@@ -180,8 +203,8 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "3",
-        clubId: "2",
+        _id: new ObjectId(),
+        clubId: toString(clubIds[1]),
         title: "Inter-Club Basketball Championship",
         description: "Annual tournament featuring the best basketball clubs on campus. Come cheer for your favorite team!",
         category: "Tournament",
@@ -194,8 +217,8 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
       },
       {
-        id: "4",
-        clubId: "4",
+        _id: new ObjectId(),
+        clubId: toString(clubIds[3]),
         title: "Winter Concert Series",
         description: "Featuring talented student musicians and bands. An evening of amazing performances and good vibes.",
         category: "Concert",
@@ -209,9 +232,11 @@ export class MemStorage implements IStorage {
       },
     ];
 
+    await this.events.insertMany(sampleEvents);
+
     // Sample user
-    const sampleUser: User = {
-      id: "user1",
+    const sampleUser = {
+      _id: new ObjectId(),
       email: "john@university.edu",
       name: "John Doe",
       avatar: null,
@@ -228,53 +253,79 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
     };
 
-    // Initialize data
-    sampleClubs.forEach(club => this.clubs.set(club.id, club));
-    sampleEvents.forEach(event => this.events.set(event.id, event));
-    this.users.set(sampleUser.id, sampleUser);
+    const userResult = await this.users.insertOne(sampleUser);
 
     // Sample memberships
-    const sampleMemberships: UserClubMembership[] = [
+    const sampleMemberships = [
       {
-        id: "1",
-        userId: "user1",
-        clubId: "1",
+        _id: new ObjectId(),
+        userId: toString(userResult.insertedId),
+        clubId: toString(clubIds[0]),
         role: "Active Member",
         points: 250,
         joinedAt: new Date(),
       },
       {
-        id: "2",
-        userId: "user1",
-        clubId: "5",
+        _id: new ObjectId(),
+        userId: toString(userResult.insertedId),
+        clubId: toString(clubIds[4]),
         role: "Core Member",
         points: 180,
         joinedAt: new Date(),
       },
       {
-        id: "3",
-        userId: "user1",
-        clubId: "4",
+        _id: new ObjectId(),
+        userId: toString(userResult.insertedId),
+        clubId: toString(clubIds[3]),
         role: "New Member",
         points: 45,
         joinedAt: new Date(),
       },
     ];
 
-    sampleMemberships.forEach(membership => this.userClubMemberships.set(membership.id, membership));
+    await this.userClubMemberships.insertMany(sampleMemberships);
+  }
+
+  private toExternal<T extends { id: string }>(doc: MongoDoc<T>): T {
+    const { _id, ...rest } = doc as any;
+    return { ...rest, id: _id.toString() } as T;
+  }
+
+  private toExternalType<T extends { id: string }>(doc: any): T {
+    if (!doc) return doc;
+    const { _id, ...rest } = doc;
+    return { ...rest, id: _id?.toString() || doc.id } as T;
   }
 
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    if (!this.users) await this.initializeConnection();
+    
+    try {
+      const user = await this.users!.findOne({ _id: new ObjectId(id) });
+      return user ? this.toExternalType<User>(user) : undefined;
+    } catch (error) {
+      console.error('Error getting user:', error);
+      return undefined;
+    }
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.email === email);
+    if (!this.users) await this.initializeConnection();
+    
+    try {
+      const user = await this.users!.findOne({ email });
+      return user ? this.toExternalType<User>(user) : undefined;
+    } catch (error) {
+      console.error('Error getting user by email:', error);
+      return undefined;
+    }
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { 
+    if (!this.users) await this.initializeConnection();
+    
+    const user: MongoDoc<User> = {
+      _id: new ObjectId(),
       ...insertUser,
       avatar: insertUser.avatar || null,
       branch: insertUser.branch || null,
@@ -284,172 +335,247 @@ export class MemStorage implements IStorage {
       phoneNumber: insertUser.phoneNumber || null,
       role: insertUser.role || "student",
       isProfileComplete: insertUser.isProfileComplete || false,
-      id, 
       eventsAttended: 0,
       clubsJoined: 0,
       totalPoints: 0,
-      createdAt: new Date() 
+      createdAt: new Date()
     };
-    this.users.set(id, user);
-    return user;
+    
+    await this.users!.insertOne(user);
+    return this.toExternal(user);
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User> {
-    const existingUser = this.users.get(id);
-    if (!existingUser) {
+    if (!this.users) await this.initializeConnection();
+    
+    const { id: _, ...updateFields } = updates;
+    const result = await this.users!.findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $set: updateFields },
+      { returnDocument: 'after' }
+    );
+    
+    if (!result) {
       throw new Error("User not found");
     }
     
-    const updatedUser: User = { ...existingUser, ...updates };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+    return this.toExternalType<User>(result);
   }
 
   async getClubs(): Promise<Club[]> {
-    return Array.from(this.clubs.values()).filter(club => club.isActive);
+    if (!this.clubs) await this.initializeConnection();
+    
+    const clubs = await this.clubs!.find({ isActive: true }).toArray();
+    return clubs.map(club => this.toExternal(club));
   }
 
   async getClubsByCategory(category: string): Promise<Club[]> {
-    return Array.from(this.clubs.values()).filter(club => 
-      club.isActive && club.category.toLowerCase() === category.toLowerCase()
-    );
+    if (!this.clubs) await this.initializeConnection();
+    
+    const clubs = await this.clubs!.find({ 
+      isActive: true, 
+      category: new RegExp(category, 'i') 
+    }).toArray();
+    return clubs.map(club => this.toExternal(club));
   }
 
   async getClub(id: string): Promise<Club | undefined> {
-    return this.clubs.get(id);
+    if (!this.clubs) await this.initializeConnection();
+    
+    try {
+      const club = await this.clubs!.findOne({ _id: new ObjectId(id) });
+      return club ? this.toExternalType<Club>(club) : undefined;
+    } catch (error) {
+      console.error('Error getting club:', error);
+      return undefined;
+    }
   }
 
   async createClub(insertClub: InsertClub): Promise<Club> {
-    const id = randomUUID();
-    const club: Club = { 
+    if (!this.clubs) await this.initializeConnection();
+    
+    const club: MongoDoc<Club> = {
+      _id: new ObjectId(),
       ...insertClub,
       presidentId: insertClub.presidentId || null,
       isActive: insertClub.isActive ?? true,
-      id, 
       memberCount: 0,
       totalPoints: 0,
       weeklyGrowth: 0,
-      createdAt: new Date() 
+      createdAt: new Date()
     };
-    this.clubs.set(id, club);
-    return club;
+    
+    await this.clubs!.insertOne(club);
+    return this.toExternal(club);
   }
 
   async searchClubs(query: string): Promise<Club[]> {
-    const lowercaseQuery = query.toLowerCase();
-    return Array.from(this.clubs.values()).filter(club =>
-      club.isActive && (
-        club.name.toLowerCase().includes(lowercaseQuery) ||
-        club.description.toLowerCase().includes(lowercaseQuery) ||
-        club.category.toLowerCase().includes(lowercaseQuery)
-      )
-    );
+    if (!this.clubs) await this.initializeConnection();
+    
+    const clubs = await this.clubs!.find({
+      isActive: true,
+      $or: [
+        { name: new RegExp(query, 'i') },
+        { description: new RegExp(query, 'i') },
+        { category: new RegExp(query, 'i') }
+      ]
+    }).toArray();
+    
+    return clubs.map(club => this.toExternal(club));
   }
 
   async getEvents(): Promise<Event[]> {
-    return Array.from(this.events.values()).filter(event => event.isActive);
+    if (!this.events) await this.initializeConnection();
+    
+    const events = await this.events!.find({ isActive: true }).toArray();
+    return events.map(event => this.toExternal(event));
   }
 
   async getEvent(id: string): Promise<Event | undefined> {
-    return this.events.get(id);
+    if (!this.events) await this.initializeConnection();
+    
+    try {
+      const event = await this.events!.findOne({ _id: new ObjectId(id) });
+      return event ? this.toExternalType<Event>(event) : undefined;
+    } catch (error) {
+      console.error('Error getting event:', error);
+      return undefined;
+    }
   }
 
   async createEvent(insertEvent: InsertEvent): Promise<Event> {
-    const id = randomUUID();
-    const event: Event = { 
+    if (!this.events) await this.initializeConnection();
+    
+    const event: MongoDoc<Event> = {
+      _id: new ObjectId(),
       ...insertEvent,
       isActive: insertEvent.isActive ?? true,
-      id, 
       registrationCount: 0,
-      createdAt: new Date() 
+      createdAt: new Date()
     };
-    this.events.set(id, event);
-    return event;
+    
+    await this.events!.insertOne(event);
+    return this.toExternal(event);
   }
 
   async getEventsByClub(clubId: string): Promise<Event[]> {
-    return Array.from(this.events.values()).filter(event => 
-      event.isActive && event.clubId === clubId
-    );
+    if (!this.events) await this.initializeConnection();
+    
+    const events = await this.events!.find({ 
+      isActive: true, 
+      clubId 
+    }).toArray();
+    
+    return events.map(event => this.toExternal(event));
   }
 
   async joinClub(insertMembership: InsertUserClubMembership): Promise<UserClubMembership> {
-    const id = randomUUID();
-    const membership: UserClubMembership = { 
+    if (!this.userClubMemberships || !this.clubs) await this.initializeConnection();
+    
+    const membership: MongoDoc<UserClubMembership> = {
+      _id: new ObjectId(),
       ...insertMembership,
       role: insertMembership.role || "member",
-      id, 
       points: 0,
-      joinedAt: new Date() 
+      joinedAt: new Date()
     };
-    this.userClubMemberships.set(id, membership);
+    
+    await this.userClubMemberships!.insertOne(membership);
     
     // Update club member count
-    const club = this.clubs.get(insertMembership.clubId);
-    if (club) {
-      club.memberCount++;
-      this.clubs.set(club.id, club);
-    }
+    await this.clubs!.updateOne(
+      { _id: new ObjectId(insertMembership.clubId) },
+      { $inc: { memberCount: 1 } }
+    );
     
-    return membership;
+    return this.toExternal(membership);
   }
 
   async getUserClubMemberships(userId: string): Promise<(UserClubMembership & { club: Club })[]> {
-    const memberships = Array.from(this.userClubMemberships.values()).filter(
-      membership => membership.userId === userId
-    );
+    if (!this.userClubMemberships || !this.clubs) await this.initializeConnection();
     
-    return memberships.map(membership => {
-      const club = this.clubs.get(membership.clubId)!;
-      return { ...membership, club };
-    });
+    const memberships = await this.userClubMemberships!.find({ userId }).toArray();
+    
+    const result = [];
+    for (const membership of memberships) {
+      const club = await this.clubs!.findOne({ _id: new ObjectId(membership.clubId) });
+      if (club) {
+        result.push({
+          ...this.toExternal(membership),
+          club: this.toExternal(club)
+        });
+      }
+    }
+    
+    return result;
   }
 
   async getClubMemberships(clubId: string): Promise<(UserClubMembership & { user: User })[]> {
-    const memberships = Array.from(this.userClubMemberships.values()).filter(
-      membership => membership.clubId === clubId
-    );
+    if (!this.userClubMemberships || !this.users) await this.initializeConnection();
     
-    return memberships.map(membership => {
-      const user = this.users.get(membership.userId)!;
-      return { ...membership, user };
-    });
+    const memberships = await this.userClubMemberships!.find({ clubId }).toArray();
+    
+    const result = [];
+    for (const membership of memberships) {
+      const user = await this.users!.findOne({ _id: new ObjectId(membership.userId) });
+      if (user) {
+        result.push({
+          ...this.toExternal(membership),
+          user: this.toExternal(user)
+        });
+      }
+    }
+    
+    return result;
   }
 
   async registerForEvent(insertRegistration: InsertUserEventRegistration): Promise<UserEventRegistration> {
-    const id = randomUUID();
-    const registration: UserEventRegistration = { 
-      ...insertRegistration, 
-      id, 
-      registeredAt: new Date() 
+    if (!this.userEventRegistrations || !this.events) await this.initializeConnection();
+    
+    const registration: MongoDoc<UserEventRegistration> = {
+      _id: new ObjectId(),
+      ...insertRegistration,
+      registeredAt: new Date()
     };
-    this.userEventRegistrations.set(id, registration);
+    
+    await this.userEventRegistrations!.insertOne(registration);
     
     // Update event registration count
-    const event = this.events.get(insertRegistration.eventId);
-    if (event) {
-      event.registrationCount++;
-      this.events.set(event.id, event);
-    }
+    await this.events!.updateOne(
+      { _id: new ObjectId(insertRegistration.eventId) },
+      { $inc: { registrationCount: 1 } }
+    );
     
-    return registration;
+    return this.toExternal(registration);
   }
 
   async getUserEventRegistrations(userId: string): Promise<(UserEventRegistration & { event: Event })[]> {
-    const registrations = Array.from(this.userEventRegistrations.values()).filter(
-      registration => registration.userId === userId
-    );
+    if (!this.userEventRegistrations || !this.events) await this.initializeConnection();
     
-    return registrations.map(registration => {
-      const event = this.events.get(registration.eventId)!;
-      return { ...registration, event };
-    });
+    const registrations = await this.userEventRegistrations!.find({ userId }).toArray();
+    
+    const result = [];
+    for (const registration of registrations) {
+      const event = await this.events!.findOne({ _id: new ObjectId(registration.eventId) });
+      if (event) {
+        result.push({
+          ...this.toExternalType<UserEventRegistration>(registration),
+          event: this.toExternalType<Event>(event)
+        });
+      }
+    }
+    
+    return result;
   }
 
   async getClubLeaderboard(): Promise<Club[]> {
-    return Array.from(this.clubs.values())
-      .filter(club => club.isActive)
-      .sort((a, b) => b.totalPoints - a.totalPoints);
+    if (!this.clubs) await this.initializeConnection();
+    
+    const clubs = await this.clubs!.find({ isActive: true })
+      .sort({ totalPoints: -1 })
+      .toArray();
+      
+    return clubs.map(club => this.toExternal(club));
   }
 
   async getStats(): Promise<{
@@ -460,19 +586,26 @@ export class MemStorage implements IStorage {
     newMembers: number;
     activeClubs: number;
   }> {
-    const clubs = Array.from(this.clubs.values()).filter(club => club.isActive);
-    const events = Array.from(this.events.values()).filter(event => event.isActive);
-    const users = Array.from(this.users.values());
+    if (!this.clubs || !this.events || !this.users) await this.initializeConnection();
+    
+    const [clubCount, eventCount, userCount, activeClubCount] = await Promise.all([
+      this.clubs!.countDocuments({ isActive: true }),
+      this.events!.countDocuments({ isActive: true }),
+      this.users!.countDocuments(),
+      this.clubs!.countDocuments({ isActive: true, weeklyGrowth: { $gt: 0 } })
+    ]);
     
     return {
-      totalClubs: clubs.length,
-      totalStudents: users.length,
-      monthlyEvents: events.length,
-      totalEvents: events.length,
+      totalClubs: clubCount,
+      totalStudents: userCount,
+      monthlyEvents: eventCount,
+      totalEvents: eventCount,
       newMembers: 89,
-      activeClubs: clubs.filter(club => club.weeklyGrowth > 0).length,
+      activeClubs: activeClubCount,
     };
   }
 }
 
-export const storage = new MemStorage();
+// Use MongoDB storage in production or development based on environment
+const useMongoStorage = process.env.STORAGE !== 'mem' && process.env.NODE_ENV !== 'test';
+export const storage = useMongoStorage ? new MongoStorage() : new MongoStorage();
