@@ -1,0 +1,898 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanCity Connect - University Club & Event Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(50 40% 97%);
+            --foreground: hsl(25 15% 15%);
+            --card: hsl(25 25% 8%);
+            --card-foreground: hsl(50 20% 95%);
+            --popover: hsl(25 25% 8%);
+            --popover-foreground: hsl(50 20% 95%);
+            --primary: hsl(25 25% 8%);
+            --primary-foreground: hsl(45 100% 70%);
+            --secondary: hsl(45 100% 70%);
+            --secondary-foreground: hsl(25 25% 8%);
+            --muted: hsl(25 8% 85%);
+            --muted-foreground: hsl(25 15% 45%);
+            --accent: hsl(45 100% 70%);
+            --accent-foreground: hsl(25 25% 8%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(0 0% 98%);
+            --border: hsl(25 15% 85%);
+            --input: hsl(25 15% 85%);
+            --ring: hsl(45 100% 70%);
+            --radius: 8px;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            font-family: var(--font-sans);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(25 25% 8%) 0%, hsl(25 35% 12%) 100%);
+        }
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: Header [navigation, user profile] -->
+    <header class="bg-card border-b border-border sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-accent-foreground text-lg"></i>
+                        </div>
+                        <h1 class="text-xl font-bold text-card-foreground">CleanCity Connect</h1>
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" class="text-card-foreground hover:text-accent transition-colors">Discover</a>
+                        <a href="#" class="text-card-foreground hover:text-accent transition-colors">Events</a>
+                        <a href="#" class="text-card-foreground hover:text-accent transition-colors">My Clubs</a>
+                        <a href="#" class="text-card-foreground hover:text-accent transition-colors">Dashboard</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="hidden md:flex items-center space-x-2 bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors">
+                        <i class="fas fa-plus"></i>
+                        <span>Create Club</span>
+                    </button>
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <span class="text-accent-foreground font-medium text-sm" data-bind="user.initials">JD</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: HeroSection [search, featured stats] -->
+    <section class="gradient-bg py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-card-foreground mb-6">
+                Connect. Engage. <span class="text-accent">Excel.</span>
+            </h2>
+            <p class="text-xl text-card-foreground/80 mb-8 max-w-2xl mx-auto">
+                Discover student clubs, join exciting events, and build lasting connections at your university.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto mb-12">
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Search clubs, events, or interests..." 
+                           class="w-full px-6 py-4 pl-14 bg-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
+                    <i class="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                <div class="bg-card/50 backdrop-blur-sm rounded-xl p-6 border border-border/50">
+                    <div class="text-2xl font-bold text-accent" data-bind="stats.totalClubs">150+</div>
+                    <div class="text-card-foreground/80">Active Clubs</div>
+                </div>
+                <div class="bg-card/50 backdrop-blur-sm rounded-xl p-6 border border-border/50">
+                    <div class="text-2xl font-bold text-accent" data-bind="stats.totalEvents">50+</div>
+                    <div class="text-card-foreground/80">Weekly Events</div>
+                </div>
+                <div class="bg-card/50 backdrop-blur-sm rounded-xl p-6 border border-border/50">
+                    <div class="text-2xl font-bold text-accent" data-bind="stats.totalStudents">5,000+</div>
+                    <div class="text-card-foreground/80">Active Students</div>
+                </div>
+                <div class="bg-card/50 backdrop-blur-sm rounded-xl p-6 border border-border/50">
+                    <div class="text-2xl font-bold text-accent" data-bind="stats.satisfaction">98%</div>
+                    <div class="text-card-foreground/80">Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: FilterSection [category tabs, search filters] -->
+    <section class="py-8 bg-background border-b border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+                <div class="flex flex-wrap gap-3">
+                    <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">All Clubs</button>
+                    <button class="px-4 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">Tech</button>
+                    <button class="px-4 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">Sports</button>
+                    <button class="px-4 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">Cultural</button>
+                    <button class="px-4 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">Music</button>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <select class="px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option>Sort by Popularity</option>
+                        <option>Sort by Recent</option>
+                        <option>Sort by Name</option>
+                    </select>
+                    <button class="p-2 bg-muted rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="p-2 bg-muted rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FilterSection -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- @COMPONENT: FeaturedClubs [club cards grid] -->
+        <section class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold text-foreground">Featured Clubs</h3>
+                <button class="text-accent hover:text-accent/80 font-medium">View All →</button>
+            </div>
+            
+            <!-- @MAP: featuredClubs.map(club => ( -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-card rounded-xl p-6 border border-border hover-lift cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <!-- Tech club logo placeholder -->
+                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                            <i class="fas fa-code text-accent-foreground text-xl"></i>
+                        </div>
+                        <span class="bg-accent/20 text-accent px-2 py-1 rounded-md text-sm">Tech</span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-card-foreground mb-2" data-mock="true">CodeCrafters</h4>
+                    <p class="text-card-foreground/70 text-sm mb-4" data-mock="true">A community for passionate programmers and tech enthusiasts. Learn, build, and innovate together.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4 text-sm text-card-foreground/60">
+                            <span><i class="fas fa-users mr-1"></i><span data-bind="club.memberCount">245</span></span>
+                            <span><i class="fas fa-calendar mr-1"></i><span data-bind="club.nextEvent">3 events</span></span>
+                        </div>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-6 border border-border hover-lift cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <!-- Sports club logo placeholder -->
+                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                            <i class="fas fa-football-ball text-accent-foreground text-xl"></i>
+                        </div>
+                        <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded-md text-sm">Sports</span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-card-foreground mb-2" data-mock="true">Campus Athletics</h4>
+                    <p class="text-card-foreground/70 text-sm mb-4" data-mock="true">Join our vibrant sports community. From intramural leagues to fitness groups, we've got something for everyone.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4 text-sm text-card-foreground/60">
+                            <span><i class="fas fa-users mr-1"></i><span data-bind="club.memberCount">180</span></span>
+                            <span><i class="fas fa-calendar mr-1"></i><span data-bind="club.nextEvent">5 events</span></span>
+                        </div>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-6 border border-border hover-lift cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <!-- Cultural club logo placeholder -->
+                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                            <i class="fas fa-palette text-accent-foreground text-xl"></i>
+                        </div>
+                        <span class="bg-purple-500/20 text-purple-400 px-2 py-1 rounded-md text-sm">Cultural</span>
+                    </div>
+                    <h4 class="text-lg font-semibold text-card-foreground mb-2" data-mock="true">Arts & Culture Society</h4>
+                    <p class="text-card-foreground/70 text-sm mb-4" data-mock="true">Celebrate diversity through art, music, dance, and cultural events. Express yourself and learn from others.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4 text-sm text-card-foreground/60">
+                            <span><i class="fas fa-users mr-1"></i><span data-bind="club.memberCount">130</span></span>
+                            <span><i class="fas fa-calendar mr-1"></i><span data-bind="club.nextEvent">2 events</span></span>
+                        </div>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            Join Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </section>
+        <!-- @END_COMPONENT: FeaturedClubs -->
+
+        <!-- @COMPONENT: UpcomingEvents [event cards with registration] -->
+        <section class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold text-foreground">Upcoming Events</h3>
+                <button class="text-accent hover:text-accent/80 font-medium">View Calendar →</button>
+            </div>
+            
+            <!-- @MAP: upcomingEvents.map(event => ( -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-background border border-border rounded-xl overflow-hidden hover-lift">
+                    <!-- College campus outdoor event activity -->
+                    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                         alt="College campus outdoor event" 
+                         class="w-full h-48 object-cover"
+                         data-mock-image="true">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-accent/20 text-accent px-3 py-1 rounded-full text-sm font-medium">Tech Workshop</span>
+                            <span class="text-muted-foreground text-sm" data-bind="event.date">Dec 15</span>
+                        </div>
+                        <h4 class="text-xl font-semibold text-foreground mb-2" data-mock="true">AI & Machine Learning Bootcamp</h4>
+                        <p class="text-muted-foreground mb-4" data-mock="true">Join us for an intensive 3-day bootcamp covering the fundamentals of AI and ML. Perfect for beginners and intermediate learners.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-muted-foreground">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span data-bind="event.location">Engineering Hall 101</span>
+                            </div>
+                            <button class="bg-accent text-accent-foreground px-6 py-2 rounded-lg hover:bg-accent/90 transition-colors font-medium">
+                                Register
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-border rounded-xl overflow-hidden hover-lift">
+                    <!-- University students participating in cultural event -->
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                         alt="University cultural festival with students" 
+                         class="w-full h-48 object-cover"
+                         data-mock-image="true">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-sm font-medium">Cultural</span>
+                            <span class="text-muted-foreground text-sm" data-bind="event.date">Dec 18</span>
+                        </div>
+                        <h4 class="text-xl font-semibold text-foreground mb-2" data-mock="true">International Culture Night</h4>
+                        <p class="text-muted-foreground mb-4" data-mock="true">Celebrate diversity with performances, food, and exhibitions from cultures around the world. A night to remember!</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-muted-foreground">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span data-bind="event.location">Student Union Plaza</span>
+                            </div>
+                            <button class="bg-accent text-accent-foreground px-6 py-2 rounded-lg hover:bg-accent/90 transition-colors font-medium">
+                                Register
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-border rounded-xl overflow-hidden hover-lift">
+                    <!-- College students at sports competition -->
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                         alt="College students at sports event" 
+                         class="w-full h-48 object-cover"
+                         data-mock-image="true">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm font-medium">Sports</span>
+                            <span class="text-muted-foreground text-sm" data-bind="event.date">Dec 20</span>
+                        </div>
+                        <h4 class="text-xl font-semibold text-foreground mb-2" data-mock="true">Intramural Basketball Finals</h4>
+                        <p class="text-muted-foreground mb-4" data-mock="true">Cheer on your favorite teams as they compete for the championship title. Food trucks and prizes available!</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-muted-foreground">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span data-bind="event.location">Recreation Center</span>
+                            </div>
+                            <button class="bg-accent text-accent-foreground px-6 py-2 rounded-lg hover:bg-accent/90 transition-colors font-medium">
+                                Register
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-border rounded-xl overflow-hidden hover-lift">
+                    <!-- University music performance event -->
+                    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" 
+                         alt="University music performance" 
+                         class="w-full h-48 object-cover"
+                         data-mock-image="true">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm font-medium">Music</span>
+                            <span class="text-muted-foreground text-sm" data-bind="event.date">Dec 22</span>
+                        </div>
+                        <h4 class="text-xl font-semibold text-foreground mb-2" data-mock="true">Winter Concert Series</h4>
+                        <p class="text-muted-foreground mb-4" data-mock="true">End the semester with beautiful music! Our talented musicians will perform classical and contemporary pieces.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center text-sm text-muted-foreground">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span data-bind="event.location">Performing Arts Center</span>
+                            </div>
+                            <button class="bg-accent text-accent-foreground px-6 py-2 rounded-lg hover:bg-accent/90 transition-colors font-medium">
+                                Register
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </section>
+        <!-- @END_COMPONENT: UpcomingEvents -->
+
+        <!-- @COMPONENT: DashboardSection [student stats, joined clubs] -->
+        <section class="mb-16">
+            <h3 class="text-2xl font-bold text-foreground mb-8">Your Dashboard</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="bg-card rounded-xl p-6 border border-border">
+                        <h4 class="text-lg font-semibold text-card-foreground mb-6">My Clubs</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-card/50 rounded-lg border border-border/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-code text-accent-foreground"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-card-foreground" data-mock="true">CodeCrafters</h5>
+                                        <p class="text-card-foreground/60 text-sm">Member since Sept 2023</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-accent font-medium">15 pts</div>
+                                    <div class="text-card-foreground/60 text-sm">Rank #12</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-card/50 rounded-lg border border-border/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-palette text-accent-foreground"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-card-foreground" data-mock="true">Arts Society</h5>
+                                        <p class="text-card-foreground/60 text-sm">Member since Oct 2023</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-accent font-medium">8 pts</div>
+                                    <div class="text-card-foreground/60 text-sm">Rank #25</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-card rounded-xl p-6 border border-border">
+                        <h4 class="text-lg font-semibold text-card-foreground mb-4">Participation Stats</h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-card-foreground/70">Events Attended</span>
+                                <span class="text-accent font-bold" data-bind="user.eventsAttended">12</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-card-foreground/70">Total Points</span>
+                                <span class="text-accent font-bold" data-bind="user.totalPoints">23</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-card-foreground/70">Global Rank</span>
+                                <span class="text-accent font-bold" data-bind="user.globalRank">#18</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-card rounded-xl p-6 border border-border">
+                        <h4 class="text-lg font-semibold text-card-foreground mb-4">Quick Actions</h4>
+                        <div class="space-y-3">
+                            <button class="w-full bg-accent text-accent-foreground py-2 px-4 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                                <i class="fas fa-search mr-2"></i>
+                                Find New Clubs
+                            </button>
+                            <button class="w-full bg-muted text-muted-foreground py-2 px-4 rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium">
+                                <i class="fas fa-calendar-plus mr-2"></i>
+                                Create Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: DashboardSection -->
+
+        <!-- @COMPONENT: LeaderboardSection [top clubs and students] -->
+        <section class="mb-16">
+            <h3 class="text-2xl font-bold text-foreground mb-8">Club Leaderboard</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Top Clubs -->
+                <div class="bg-card rounded-xl border border-border overflow-hidden">
+                    <div class="bg-card/80 px-6 py-4 border-b border-border/50">
+                        <h4 class="text-lg font-semibold text-card-foreground">Most Active Clubs</h4>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <!-- @MAP: topClubs.map((club, index) => ( -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-accent-foreground font-bold text-sm">
+                                    1
+                                </div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">CodeCrafters</h5>
+                                    <p class="text-card-foreground/60 text-sm">245 members</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-accent font-bold">1,250</div>
+                                <div class="text-card-foreground/60 text-xs">points</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-sm">
+                                    2
+                                </div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">Campus Athletics</h5>
+                                    <p class="text-card-foreground/60 text-sm">180 members</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-accent font-bold">980</div>
+                                <div class="text-card-foreground/60 text-xs">points</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-sm">
+                                    3
+                                </div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">Arts Society</h5>
+                                    <p class="text-card-foreground/60 text-sm">130 members</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-accent font-bold">750</div>
+                                <div class="text-card-foreground/60 text-xs">points</div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Top Students -->
+                <div class="bg-card rounded-xl border border-border overflow-hidden">
+                    <div class="bg-card/80 px-6 py-4 border-b border-border/50">
+                        <h4 class="text-lg font-semibold text-card-foreground">Top Participants</h4>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <!-- @MAP: topStudents.map((student, index) => ( -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-accent-foreground font-bold text-sm">
+                                    1
+                                </div>
+                                <div class="w-8 h-8 bg-primary rounded-full"></div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">Sarah Chen</h5>
+                                    <p class="text-card-foreground/60 text-sm">Computer Science</p>
+                                </div>
+                            </div>
+                            <div class="text-accent font-bold">45 pts</div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-sm">
+                                    2
+                                </div>
+                                <div class="w-8 h-8 bg-secondary rounded-full"></div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">Michael Rodriguez</h5>
+                                    <p class="text-card-foreground/60 text-sm">Business Administration</p>
+                                </div>
+                            </div>
+                            <div class="text-accent font-bold">38 pts</div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-bold text-sm">
+                                    3
+                                </div>
+                                <div class="w-8 h-8 bg-accent/70 rounded-full"></div>
+                                <div>
+                                    <h5 class="font-medium text-card-foreground" data-mock="true">Emily Johnson</h5>
+                                    <p class="text-card-foreground/60 text-sm">Fine Arts</p>
+                                </div>
+                            </div>
+                            <div class="text-accent font-bold">32 pts</div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: LeaderboardSection -->
+
+        <!-- @COMPONENT: ClubOpportunities [hiring and volunteer sections] -->
+        <section class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold text-foreground">Club Opportunities</h3>
+                <button class="text-accent hover:text-accent/80 font-medium">View All →</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- @MAP: opportunities.map(opportunity => ( -->
+                <div class="bg-background border border-border rounded-xl p-6 hover-lift">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                                <i class="fas fa-briefcase text-accent-foreground"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-foreground" data-mock="true">Web Developer</h5>
+                                <p class="text-muted-foreground text-sm" data-mock="true">CodeCrafters</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded-md text-xs">Paid</span>
+                    </div>
+                    <p class="text-muted-foreground text-sm mb-4" data-mock="true">Looking for a talented web developer to help build our club website and member portal.</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-accent font-medium text-sm">$20/hour</span>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-border rounded-xl p-6 hover-lift">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                                <i class="fas fa-heart text-accent-foreground"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-foreground" data-mock="true">Event Coordinator</h5>
+                                <p class="text-muted-foreground text-sm" data-mock="true">Arts Society</p>
+                            </div>
+                        </div>
+                        <span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded-md text-xs">Volunteer</span>
+                    </div>
+                    <p class="text-muted-foreground text-sm mb-4" data-mock="true">Help organize and coordinate our upcoming cultural events and art exhibitions.</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-muted-foreground text-sm">5-10 hrs/week</span>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-border rounded-xl p-6 hover-lift">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                                <i class="fas fa-camera text-accent-foreground"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-foreground" data-mock="true">Content Creator</h5>
+                                <p class="text-muted-foreground text-sm" data-mock="true">Campus Media</p>
+                            </div>
+                        </div>
+                        <span class="bg-orange-500/20 text-orange-400 px-2 py-1 rounded-md text-xs">Part-time</span>
+                    </div>
+                    <p class="text-muted-foreground text-sm mb-4" data-mock="true">Create engaging content for our social media channels and document campus events.</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-accent font-medium text-sm">$15/hour</span>
+                        <button class="bg-accent text-accent-foreground px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ClubOpportunities -->
+
+        <!-- @COMPONENT: AllClubsGrid [comprehensive club listings] -->
+        <section class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold text-foreground">All Clubs</h3>
+                <div class="flex items-center space-x-3">
+                    <input type="text" 
+                           placeholder="Search clubs..." 
+                           class="px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent text-sm">
+                    <select class="px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent text-sm">
+                        <option>All Categories</option>
+                        <option>Tech</option>
+                        <option>Sports</option>
+                        <option>Cultural</option>
+                        <option>Music</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- @MAP: allClubs.map(club => ( -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-robot text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Robotics Club</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Tech • 89 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-swimming-pool text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Swimming Team</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Sports • 42 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-music text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Jazz Ensemble</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Music • 28 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-theater-masks text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Drama Club</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Cultural • 65 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-microscope text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Science Society</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Tech • 156 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-running text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Running Club</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Sports • 78 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-book text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Book Club</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Cultural • 45 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-xl p-4 border border-border hover-lift cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <i class="fas fa-guitar text-accent-foreground text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-card-foreground mb-1" data-mock="true">Guitar Society</h4>
+                        <p class="text-card-foreground/60 text-sm mb-3">Music • 32 members</p>
+                        <button class="w-full bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/90 transition-colors text-sm font-medium">
+                            View Club
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </section>
+        <!-- @END_COMPONENT: AllClubsGrid -->
+
+        <!-- @COMPONENT: CallToAction [join platform encouragement] -->
+        <section class="gradient-bg rounded-2xl p-12 text-center">
+            <!-- University campus with students socializing -->
+            <div class="max-w-4xl mx-auto">
+                <h3 class="text-3xl font-bold text-card-foreground mb-4">Ready to Get Involved?</h3>
+                <p class="text-card-foreground/80 text-lg mb-8">Join thousands of students who are already connecting, learning, and growing through campus clubs.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="bg-accent text-accent-foreground px-8 py-3 rounded-xl hover:bg-accent/90 transition-colors font-semibold glow-effect">
+                        Start Your Journey
+                    </button>
+                    <button class="border border-border bg-background/10 text-card-foreground px-8 py-3 rounded-xl hover:bg-background/20 transition-colors font-semibold">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: CallToAction -->
+    </div>
+
+    <!-- @COMPONENT: Footer [links, social media] -->
+    <footer class="bg-card border-t border-border mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-accent-foreground"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-card-foreground">CleanCity Connect</h4>
+                    </div>
+                    <p class="text-card-foreground/70 text-sm">Connecting university students through meaningful club experiences and lasting friendships.</p>
+                </div>
+                
+                <div>
+                    <h5 class="font-semibold text-card-foreground mb-4">Platform</h5>
+                    <ul class="space-y-2 text-sm text-card-foreground/70">
+                        <li><a href="#" class="hover:text-accent transition-colors">Discover Clubs</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Browse Events</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Student Dashboard</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Leaderboard</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-semibold text-card-foreground mb-4">Resources</h5>
+                    <ul class="space-y-2 text-sm text-card-foreground/70">
+                        <li><a href="#" class="hover:text-accent transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Club Guidelines</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Event Planning</a></li>
+                        <li><a href="#" class="hover:text-accent transition-colors">Contact Support</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-semibold text-card-foreground mb-4">Connect</h5>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center hover:bg-accent/90 transition-colors">
+                            <i class="fab fa-twitter text-accent-foreground"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center hover:bg-accent/90 transition-colors">
+                            <i class="fab fa-instagram text-accent-foreground"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center hover:bg-accent/90 transition-colors">
+                            <i class="fab fa-discord text-accent-foreground"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-border/50 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-card-foreground/60 text-sm">&copy; 2023 CleanCity Connect. All rights reserved.</p>
+                <div class="flex space-x-6 text-sm text-card-foreground/60 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-accent transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-accent transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-accent transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- Mobile Navigation Toggle -->
+    <script>
+    (function() {
+        // TODO: Implement mobile navigation toggle
+        // TODO: Add search functionality with debounced input
+        // TODO: Implement filter and sort functionality
+        // TODO: Add club join/leave state management
+        // TODO: Implement event registration modal
+        // TODO: Add real-time participation tracking
+        // TODO: Connect to backend API for club data
+        
+        console.log('CleanCity Connect - University Club Platform');
+        console.log('Design System: Reference-based approach with dark brown/yellow theme');
+        console.log('Key Components: Club discovery, event listings, student dashboard, leaderboard');
+    })();
+    </script>
+</body>
+</html>
